@@ -1,6 +1,8 @@
+import textwrap
+
 from django.contrib import admin
 
-from movies.models import Movie
+from movies.models import Movie, AgeRating
 
 
 # Register your models here.
@@ -26,3 +28,23 @@ class MovieAdmin(admin.ModelAdmin):
         "title",
         "description",
     )
+
+
+@admin.register(AgeRating)
+class AgeRatingAdmin(admin.ModelAdmin):
+    list_display = (
+        "name",
+        "short_description",
+    )
+    list_display_links = ("name",)
+    list_filter = ("name",)
+    search_fields = (
+        "name",
+        "description",
+    )
+
+    def short_description(self, obj: AgeRating) -> str:
+        description = obj.description.replace("\r\n", "\n")
+        if "\n\n" in description:
+            description = description.split("\n\n")[0]
+        return textwrap.wrap(description, width=50)[0]
